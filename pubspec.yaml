@@ -15,6 +15,13 @@ dependencies:
 
   # WebView
   webview_flutter: ^4.10.0
+  webview_flutter_android: ^4.10.0
+
+  # Files for the WebView's file chooser on Android (see FileChooserService)
+  file_selector: ^1.1.0
+  image_picker: ^1.2.4
+  image_picker_android: ^0.8.13
+  image_picker_platform_interface: ^2.11.2
 
   # External URL handling
   url_launcher: ^6.3.1
@@ -25,7 +32,7 @@ dependencies:
   # Native splash screen
   flutter_native_splash: ^2.4.0
 
-  # Camera / photo permissions for WebView file uploads
+  # Camera permission for a file input that asks for a live capture
   permission_handler: ^11.3.0
 
   # Push notifications via Firebase Cloud Messaging

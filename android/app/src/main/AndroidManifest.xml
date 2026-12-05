@@ -6,11 +6,9 @@
     <!-- Push notifications (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
-    <!-- Camera and media access for WebView file upload dialogs -->
+    <!-- Camera for a file input that asks for a live capture. Picking photos and files goes
+         through the system pickers (FileChooserService), which need no storage permission. -->
     <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
 
     <application
         android:label="Troop Tracker"

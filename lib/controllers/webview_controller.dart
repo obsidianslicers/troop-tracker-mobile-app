@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../config/app_config.dart';
+import '../services/file_chooser_service.dart';
 import '../services/push_notification_service.dart';
 import '../services/url_launcher_service.dart';
 import '../services/webview_service.dart';
@@ -13,6 +15,10 @@ import '../services/webview_service.dart';
 /// Ownership: Created and disposed by MainShellView. Passed as a
 /// constructor parameter to TrackerView and SettingsView.
 class WebviewController extends ChangeNotifier {
+  WebviewController({FileChooserService? fileChooser})
+      : _fileChooser = fileChooser ?? FileChooserService();
+
+  final FileChooserService _fileChooser;
   late final WebViewController _webViewController;
 
   bool _isLoading = true;
@@ -63,10 +69,17 @@ class WebviewController extends ChangeNotifier {
       ..loadRequest(
         Uri.parse(launchPath == null ? AppConfig.trackerUrl : AppConfig.urlFor(launchPath)),
       );
+    _answerFileInputs(_webViewController.platform);
 
     // Only once the WebView exists: a handler set earlier would replay a
     // pending link into load() before there was anything to load it into.
     PushNotificationService.setDeepLinkHandler((path) => unawaited(load(AppConfig.urlFor(path))));
+  }
+
+  /// Android's WebView ignores a tap on `<input type="file">` unless the app picks the files.
+  void _answerFileInputs(Object platform) {
+    if (platform is! AndroidWebViewController) return;
+    unawaited(platform.setOnShowFileSelector(_fileChooser.select));
   }
 
   void _onPageStarted(String url) {
