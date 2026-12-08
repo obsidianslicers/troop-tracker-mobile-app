@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tt_mobile_app/controllers/notifications_controller.dart';
 import 'package:tt_mobile_app/models/push_notification.dart';
@@ -26,6 +28,17 @@ void main() {
     );
     notifications = 0;
     subject.addListener(() => notifications++);
+  });
+
+  test('a refresh that finishes after the screen is gone does nothing', () async {
+    api.fetchGate = Completer<void>();
+    final future = subject.refresh();
+    subject.dispose();
+
+    api.fetchGate!.complete();
+    await future;
+
+    expect(subject.notifications, hasLength(3));
   });
 
   test('starts empty and not loading', () {
