@@ -57,6 +57,16 @@ class FakeWebViewController extends PlatformWebViewController {
   Completer<void>? clearCacheGate;
   int clearLocalStorageCount = 0;
 
+  /// The JavaScript channels the app added, by name.
+  final Map<String, JavaScriptChannelParams> channels = {};
+
+  /// What `currentUrl()` returns: the page that's showing.
+  String? currentPageUrl;
+
+  /// Plays the page posting [message] to the channel [name].
+  void postToChannel(String name, String message) =>
+      channels[name]!.onMessageReceived(JavaScriptMessage(message: message));
+
   /// Plays a page load: started, finished, and lets the async auth check run.
   Future<void> finishPage(String url) async {
     delegate!.onPageStarted!(url);
@@ -115,6 +125,13 @@ class FakeWebViewController extends PlatformWebViewController {
     if (error != null) throw error;
     return authStateResult;
   }
+
+  @override
+  Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async =>
+      channels[params.name] = params;
+
+  @override
+  Future<String?> currentUrl() async => currentPageUrl;
 
   @override
   Future<bool> canGoBack() async => hasHistory;
