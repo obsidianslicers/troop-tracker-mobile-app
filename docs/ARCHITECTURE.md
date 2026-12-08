@@ -107,6 +107,7 @@ there is no state to inject; instances with constructor parameters where tests n
 |-----------|-----------|
 | Web → app: sign-in state | The page sets `window.__authState = true/false`; the app reads it after every page load |
 | App → web: FCM token | The app sets `window.__fcmToken` and calls `window.__onFcmTokenReady(token)`; the web app registers the device for the signed-in trooper |
+| Web → app: share an image | The page posts `{"image": "data:image/png;base64,...", "filename", "title"}` to `window.TroopTrackerShare.postMessage(...)`; the app opens the share sheet (only for the tracker's own pages). The Wrapped story's "Share to your story" uses it |
 | App → tracker API | `/api/push-notifications` with an `FCM-Token` header |
 | Notification tap | The push's `url` data opens that page in the WebView |
 | OAuth pop-ups | `window.open` is redirected into the same WebView so the session cookie survives |

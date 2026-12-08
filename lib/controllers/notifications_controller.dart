@@ -89,6 +89,20 @@ class NotificationsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _isDisposed = false;
+
+  // A load still in flight when the screen goes away finishes quietly.
+  @override
+  void notifyListeners() {
+    if (!_isDisposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+
   // A device without badge support must not break the inbox.
   Future<void> _syncBadge() async {
     try {

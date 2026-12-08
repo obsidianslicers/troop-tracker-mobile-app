@@ -72,7 +72,8 @@ docs/                      # ARCHITECTURE, DEVELOPMENT, TESTING
   doesn't reimplement them. Prefer a tracker change over native code that duplicates the site.
 - Build tracker URLs with `AppConfig.urlFor(path)`, not by joining strings.
 - The web app and the app talk through `window.__authState`, `window.__fcmToken` /
-  `window.__onFcmTokenReady`, and `/api/push-notifications` with an `FCM-Token` header. Changing
+  `window.__onFcmTokenReady`, the `TroopTrackerShare` JavaScript channel (share an image), and
+  `/api/push-notifications` with an `FCM-Token` header. Changing
   any of these needs the matching change in the tracker repo.
 
 ---

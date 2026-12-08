@@ -94,6 +94,10 @@ Future<void> _sendPage(HttpResponse response, String path) async {
 <h1>Mock Troop Tracker</h1>
 <p>Page: $path</p>
 <script>window.__authState = $_signedIn;</script>
+<script>
+  // Tells the tests the app's share channel is on the page, as the tracker checks for it.
+  if (window.TroopTrackerShare && window.TroopTrackerShare.postMessage) fetch('/share-channel');
+</script>
 </body></html>''');
   await response.close();
 }

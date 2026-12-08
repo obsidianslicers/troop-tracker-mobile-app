@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tt_mobile_app/config/app_config.dart';
 import 'package:tt_mobile_app/controllers/webview_controller.dart';
 import 'package:tt_mobile_app/services/push_notification_service.dart';
+import 'package:tt_mobile_app/services/share_service.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -30,6 +31,37 @@ void main() {
   });
 
   tearDown(() => subject.dispose());
+
+  group('sharing images', () {
+    late List<String> shared;
+
+    setUp(() {
+      shared = [];
+      subject.dispose();
+      subject = WebviewController(
+        shareService: _RecordingShareService(shared),
+      );
+      subject.initialize();
+    });
+
+    test('a tracker page can open the share sheet through the channel', () async {
+      webView().currentPageUrl = '${testTrackerUrl}plugins/wrapped/2026';
+
+      webView().postToChannel(ShareService.channel, '{"image":"data:image/png;base64,AA=="}');
+      await pumpEventQueue();
+
+      expect(shared, ['{"image":"data:image/png;base64,AA=="}']);
+    });
+
+    test('an outside page in a frame cannot', () async {
+      webView().currentPageUrl = 'https://ads.example.com/frame';
+
+      webView().postToChannel(ShareService.channel, '{"image":"data:image/png;base64,AA=="}');
+      await pumpEventQueue();
+
+      expect(shared, isEmpty);
+    });
+  });
 
   group('initialize', () {
     test('loads the tracker with JavaScript on and the splash background', () {
@@ -301,4 +333,16 @@ Future<void> simulateTokenArrival(String token) async {
   await PushNotificationService.initialize(messaging: messaging, openedApp: const Stream.empty());
   messaging.tokenRefresh.add(token);
   await pumpEventQueue();
+}
+
+class _RecordingShareService extends ShareService {
+  _RecordingShareService(this.messages);
+
+  final List<String> messages;
+
+  @override
+  Future<bool> shareImage(String message) async {
+    messages.add(message);
+    return true;
+  }
 }
