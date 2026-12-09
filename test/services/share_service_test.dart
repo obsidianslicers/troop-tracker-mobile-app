@@ -21,7 +21,7 @@ void main() {
   });
 
   test('opens the share sheet with the image, its name and title', () async {
-    final ok = await subject.shareImage(
+    final ok = await subject.shareFile(
       message({
         'image': 'data:image/png;base64,$png',
         'filename': 'wrapped-2026.png',
@@ -40,9 +40,9 @@ void main() {
   });
 
   test('gives the file a plain name with the right extension', () async {
-    await subject.shareImage(
+    await subject.shareFile(
         message({'image': 'data:image/jpeg;base64,$png', 'filename': '../../etc/x y.exe'}));
-    await subject.shareImage(message({'image': 'data:image/png;base64,$png'}));
+    await subject.shareFile(message({'image': 'data:image/png;base64,$png'}));
 
     expect(shared[0].fileNameOverrides, ['etc-x-y.jpg']);
     expect(shared[1].fileNameOverrides, ['troop-tracker.png']);
@@ -61,7 +61,30 @@ void main() {
     ];
 
     for (final m in messages) {
-      expect(await subject.shareImage(m), isFalse, reason: m);
+      expect(await subject.shareFile(m), isFalse, reason: m);
+    }
+    expect(shared, isEmpty);
+  });
+
+  test('opens the share sheet with a video', () async {
+    final ok = await subject.shareFile(
+      message({'video': 'data:video/mp4;base64,$png', 'filename': 'wrapped-2026.mp4'}),
+    );
+
+    expect(ok, isTrue);
+    expect(shared.single.fileNameOverrides, ['wrapped-2026.mp4']);
+    expect(shared.single.files!.single.mimeType, 'video/mp4');
+  });
+
+  test('takes only video types as a video, and images only as an image', () async {
+    final messages = [
+      message({'video': 'data:image/png;base64,$png'}),
+      message({'image': 'data:video/mp4;base64,$png'}),
+      message({'video': 'data:video/x-msvideo;base64,$png'}),
+    ];
+
+    for (final m in messages) {
+      expect(await subject.shareFile(m), isFalse, reason: m);
     }
     expect(shared, isEmpty);
   });
@@ -69,6 +92,6 @@ void main() {
   test('says so when the share sheet fails', () async {
     final failing = ShareService(share: (_) async => throw Exception('no sheet'));
 
-    expect(await failing.shareImage(message({'image': 'data:image/png;base64,$png'})), isFalse);
+    expect(await failing.shareFile(message({'image': 'data:image/png;base64,$png'})), isFalse);
   });
 }

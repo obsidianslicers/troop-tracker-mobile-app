@@ -28,6 +28,7 @@ void main() {
     await _openApp(tester);
 
     await _waitForRequest(tester, 'GET /share-channel');
+    await _waitForRequest(tester, 'GET /share-video-channel');
   });
 
   testWidgets('asks a signed-out trooper to sign in for notifications', (tester) async {
