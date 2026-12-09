@@ -53,6 +53,15 @@ void main() {
       expect(shared, ['{"image":"data:image/png;base64,AA=="}']);
     });
 
+    test('pages can tell the app takes videos, through the same handler', () async {
+      webView().currentPageUrl = '${testTrackerUrl}plugins/wrapped/2026';
+
+      webView().postToChannel(ShareService.videoChannel, '{"video":"data:video/mp4;base64,AA=="}');
+      await pumpEventQueue();
+
+      expect(shared, ['{"video":"data:video/mp4;base64,AA=="}']);
+    });
+
     test('an outside page in a frame cannot', () async {
       webView().currentPageUrl = 'https://ads.example.com/frame';
 
@@ -341,7 +350,7 @@ class _RecordingShareService extends ShareService {
   final List<String> messages;
 
   @override
-  Future<bool> shareImage(String message) async {
+  Future<bool> shareFile(String message) async {
     messages.add(message);
     return true;
   }

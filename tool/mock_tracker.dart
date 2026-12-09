@@ -97,6 +97,9 @@ Future<void> _sendPage(HttpResponse response, String path) async {
 <script>
   // Tells the tests the app's share channel is on the page, as the tracker checks for it.
   if (window.TroopTrackerShare && window.TroopTrackerShare.postMessage) fetch('/share-channel');
+  if (window.TroopTrackerShareVideo && window.TroopTrackerShareVideo.postMessage) {
+    fetch('/share-video-channel');
+  }
 </script>
 </body></html>''');
   await response.close();

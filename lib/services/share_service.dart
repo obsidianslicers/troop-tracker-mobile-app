@@ -4,12 +4,13 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Opens the phone's share sheet for an image a tracker page hands the app.
+/// Opens the phone's share sheet for an image or a video a tracker page hands the app.
 ///
 /// The WebView can't share files itself (no Web Share with files, no downloads), so the tracker
-/// posts the image to the `TroopTrackerShare` JavaScript channel as JSON:
-/// `{"image": "data:image/png;base64,...", "filename": "wrapped-2026.png", "title": "..."}`.
-/// Instagram, Facebook and the rest then offer "Add to story" from the sheet.
+/// posts the file to the `TroopTrackerShare` JavaScript channel as JSON:
+/// `{"image": "data:image/png;base64,...", "filename": "wrapped-2026.png", "title": "..."}`, or
+/// `{"video": "data:video/mp4;base64,...", ...}` for a video. Instagram, Facebook and the rest
+/// then offer "Add to story" from the sheet, and the phone offers to save it.
 class ShareService {
   ShareService({
     Future<void> Function(ShareParams params)? share,
@@ -20,19 +21,27 @@ class ShareService {
   /// The JavaScript channel tracker pages post to: `window.TroopTrackerShare.postMessage(...)`.
   static const String channel = 'TroopTrackerShare';
 
+  /// The same channel under a second name, so a page can tell this app takes videos: app
+  /// versions without it only share images.
+  static const String videoChannel = 'TroopTrackerShareVideo';
+
   /// A story image is about 1 MB; anything far bigger isn't one of ours.
   static const int maxBytes = 15 * 1024 * 1024;
 
-  static const Map<String, String> _types = {
-    'image/png': 'png',
-    'image/jpeg': 'jpg',
+  /// A story video is a few MB.
+  static const int maxVideoBytes = 50 * 1024 * 1024;
+
+  static const Map<String, Map<String, String>> _types = {
+    'image': {'image/png': 'png', 'image/jpeg': 'jpg'},
+    'video': {'video/mp4': 'mp4', 'video/webm': 'webm'},
   };
 
   final Future<void> Function(ShareParams params) _share;
   final Rect Function() _origin;
 
-  /// Shares the image in [message]; returns false, sharing nothing, when the message isn't one.
-  Future<bool> shareImage(String message) async {
+  /// Shares the image or video in [message]; returns false, sharing nothing, when the message
+  /// isn't one.
+  Future<bool> shareFile(String message) async {
     final request = _parse(message);
     if (request == null) return false;
 
@@ -57,13 +66,16 @@ class ShareService {
     try {
       final json = jsonDecode(message);
       if (json is! Map<String, dynamic>) return null;
-      final image = json['image'];
-      if (image is! String) return null;
+      final kind = json.containsKey('video') ? 'video' : 'image';
+      final data = json[kind];
+      if (data is! String) return null;
 
-      final match = RegExp(r'^data:(image/[a-z]+);base64,(.+)$', dotAll: true).firstMatch(image);
-      final extension = _types[match?.group(1)];
+      final match =
+          RegExp(r'^data:([a-z]+/[a-z0-9.+-]+);base64,(.+)$', dotAll: true).firstMatch(data);
+      final extension = _types[kind]![match?.group(1)];
       if (match == null || extension == null) return null;
-      if (match.group(2)!.length > maxBytes * 4 / 3) return null;
+      final limit = kind == 'video' ? maxVideoBytes : maxBytes;
+      if (match.group(2)!.length > limit * 4 / 3) return null;
 
       return _ShareRequest(
         bytes: base64Decode(match.group(2)!),
