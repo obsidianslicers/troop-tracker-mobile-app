@@ -47,7 +47,10 @@ abstract final class PushNotificationService {
 
     await fcm.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
 
+    // getToken and onTokenRefresh are deprecated in favour of register() and
+    // onRegistered; they still work, and switching is a separate change.
     try {
+      // ignore: deprecated_member_use
       _setToken(await fcm.getToken());
       debugPrint('[FCM] Token: $currentToken');
     } catch (e) {
@@ -57,6 +60,7 @@ abstract final class PushNotificationService {
       debugPrint('[FCM] getToken failed, will retry via onTokenRefresh: $e');
     }
 
+    // ignore: deprecated_member_use
     fcm.onTokenRefresh.listen((token) {
       debugPrint('[FCM] Token refreshed: $token');
       _setToken(token);
