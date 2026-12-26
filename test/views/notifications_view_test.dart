@@ -190,6 +190,21 @@ void main() {
       expect(find.text('Body r'), findsNothing);
     });
 
+    testWidgets("Made It and Missed It use the tracker's green and red", (tester) async {
+      await pumpView(tester);
+
+      Color? colorOf(String label) => tester
+          .widget<OutlinedButton>(
+            find.ancestor(of: find.text(label).first, matching: find.byType(OutlinedButton)),
+          )
+          .style
+          ?.foregroundColor
+          ?.resolve({});
+
+      expect(colorOf('Made It'), const Color(0xFF00BC8C));
+      expect(colorOf('Missed It'), const Color(0xFFE74C3C));
+    });
+
     testWidgets('Made It sends the answer, drops the troop and shows the message', (tester) async {
       api.answer = const AttendanceAnswer(message: 'The Empire salutes you.');
       await pumpView(tester);
@@ -302,7 +317,7 @@ void main() {
     testWidgets('keeps the inbox in a centered column on a tablet', (tester) async {
       await pumpAt(tester, const Size(1032, 1376));
 
-      final made = tester.getRect(find.widgetWithText(FilledButton, 'Made It'));
+      final made = tester.getRect(find.widgetWithText(OutlinedButton, 'Made It'));
       final missed = tester.getRect(find.widgetWithText(OutlinedButton, 'Missed It'));
       final tile = tester.getRect(find.widgetWithText(ListTile, 'Troop posted'));
       final column = made.expandToInclude(missed).expandToInclude(tile);

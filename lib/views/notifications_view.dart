@@ -151,6 +151,22 @@ class _TroopToConfirmTile extends StatefulWidget {
 class _TroopToConfirmTileState extends State<_TroopToConfirmTile> {
   bool _sending = false;
 
+  /// The tracker's own Made It / Missed It colours: its outline-success and outline-danger
+  /// buttons (Bootswatch Darkly), the same in every tracker theme.
+  static const Color madeItColor = Color(0xFF00BC8C);
+  static const Color missedItColor = Color(0xFFE74C3C);
+
+  /// An outlined button in [color], faded while an answer is being sent.
+  static ButtonStyle _answerStyle(Color color) {
+    final faded = color.withValues(alpha: 0.38);
+    return OutlinedButton.styleFrom(foregroundColor: color, disabledForegroundColor: faded)
+        .copyWith(
+      side: WidgetStateProperty.resolveWith(
+        (states) => BorderSide(color: states.contains(WidgetState.disabled) ? faded : color),
+      ),
+    );
+  }
+
   Future<void> _send(bool attended) async {
     setState(() => _sending = true);
     try {
@@ -179,7 +195,8 @@ class _TroopToConfirmTileState extends State<_TroopToConfirmTile> {
             child: Row(
               children: [
                 Expanded(
-                  child: FilledButton(
+                  child: OutlinedButton(
+                    style: _answerStyle(madeItColor),
                     onPressed: _sending ? null : () => _send(true),
                     child: const Text('Made It'),
                   ),
@@ -187,6 +204,7 @@ class _TroopToConfirmTileState extends State<_TroopToConfirmTile> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton(
+                    style: _answerStyle(missedItColor),
                     onPressed: _sending ? null : () => _send(false),
                     child: const Text('Missed It'),
                   ),
